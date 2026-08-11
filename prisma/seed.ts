@@ -854,36 +854,44 @@ async function main() {
     const existingOrder = await prisma.order.findUnique({ where: { stripeSessionId: "seed_demo_session" } });
     if (!existingOrder) {
       const total = seriesA.priceCents + nda.priceCents;
-      const order = await prisma.order.create({
-        data: {
-          userId: demoUser.id,
-          stripeSessionId: "seed_demo_session",
-          totalCents: total,
-          status: "PAID",
-          items: {
-            create: [
-              {
-                productId: seriesA.id,
-                versionId: seriesA.versions[seriesA.versions.length - 1].id,
-                priceCents: seriesA.priceCents,
-                titleAtSale: seriesA.title,
-              },
-              {
-                productId: nda.id,
-                versionId: nda.versions[nda.versions.length - 1].id,
-                priceCents: nda.priceCents,
-                titleAtSale: nda.title,
-              },
-            ],
-          },
-        },
-      });
 
-      await prisma.entitlement.createMany({
-        data: [
-          { userId: demoUser.id, productId: seriesA.id, orderId: order.id },
-          { userId: demoUser.id, productId: nda.id, orderId: order.id },
-        ],
+      // Atomic: the demo order is only useful with its entitlements, since those
+      // are what put download links on /dashboard/orders. Creating them in two
+      // separate statements meant an interrupted seed could leave a PAID order
+      // with no downloads — and the guard above keys on the order alone, so
+      // re-running the seed would skip the repair and never create them.
+      await prisma.$transaction(async (tx) => {
+        const order = await tx.order.create({
+          data: {
+            userId: demoUser.id,
+            stripeSessionId: "seed_demo_session",
+            totalCents: total,
+            status: "PAID",
+            items: {
+              create: [
+                {
+                  productId: seriesA.id,
+                  versionId: seriesA.versions[seriesA.versions.length - 1].id,
+                  priceCents: seriesA.priceCents,
+                  titleAtSale: seriesA.title,
+                },
+                {
+                  productId: nda.id,
+                  versionId: nda.versions[nda.versions.length - 1].id,
+                  priceCents: nda.priceCents,
+                  titleAtSale: nda.title,
+                },
+              ],
+            },
+          },
+        });
+
+        await tx.entitlement.createMany({
+          data: [
+            { userId: demoUser.id, productId: seriesA.id, orderId: order.id },
+            { userId: demoUser.id, productId: nda.id, orderId: order.id },
+          ],
+        });
       });
     }
   }
