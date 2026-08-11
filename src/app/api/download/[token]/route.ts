@@ -31,7 +31,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     return new NextResponse("No file available for this product yet.", { status: 404 });
   }
 
-  const filePath = path.join(process.cwd(), "storage", version.fileKey);
+  // Split on either separator so keys written by a Windows seed still resolve on
+  // Linux, and so a key can never escape storage/ via traversal segments.
+  const segments = version.fileKey.split(/[\\/]+/).filter((s) => s && s !== "." && s !== "..");
+  const filePath = path.join(process.cwd(), "storage", ...segments);
 
   let fileBuffer: Buffer;
   try {

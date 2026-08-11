@@ -1,0 +1,5 @@
+DocForge — placeholder deliverable
+
+This stands in for the real .docx file(s) for "employee-handbook-starter" in this MVP build. In production this would be the actual
+purchased asset, stored outside of /public and served only through a signed,
+expiring download URL.

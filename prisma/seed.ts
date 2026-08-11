@@ -751,7 +751,10 @@ function ensurePlaceholderFile(slug: string, formats: string[]) {
     ", "
   )} file(s) for "${slug}" in this MVP build. In production this would be the actual\npurchased asset, stored outside of /public and served only through a signed,\nexpiring download URL.\n`;
   fs.writeFileSync(filePath, contents, "utf-8");
-  return path.join("products", slug, "file.txt");
+  // POSIX separators, always. path.join() here emits backslashes on Windows, and
+  // on Linux a backslash is an ordinary filename character rather than a
+  // separator — so a key seeded on Windows would never resolve once deployed.
+  return path.posix.join("products", slug, "file.txt");
 }
 
 async function main() {

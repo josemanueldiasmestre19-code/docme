@@ -1,0 +1,5 @@
+DocForge — placeholder deliverable
+
+This stands in for the real .pptx, .xlsx, .docx, .pdf file(s) for "startup-launch-bundle" in this MVP build. In production this would be the actual
+purchased asset, stored outside of /public and served only through a signed,
+expiring download URL.
