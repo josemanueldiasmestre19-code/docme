@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { blogPosts } from "@/lib/blog-posts";
 import { getSiteUrl } from "@/lib/stripe";
 
+// Rendered per-request rather than at build time. This queries the catalog, so a
+// build-time snapshot would go stale as products change — and it would force the
+// build to reach a database, which a fresh deploy doesn't have yet.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
 
