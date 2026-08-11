@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# seeded local db + placeholder deliverables
+# DATABASE_URL is "file:./dev.db", which Prisma resolves against the project
+# root — hence /dev.db, not /prisma/dev.db. Both are listed so a provider or
+# config change doesn't silently start tracking the database.
+/dev.db
+/dev.db-journal
+/prisma/dev.db
+/prisma/dev.db-journal
+/storage/
+
+# Agent skill installs, restorable from skills-lock.json via `npx skills install`.
+# .claude/skills and .windsurf/skills are Windows junctions into .agents/skills;
+# git follows them, so committing would store three identical copies of the same
+# vendored docs and the junctions wouldn't survive a clone.
+/.agents/skills/
+/.claude/skills/
+/.windsurf/skills/
